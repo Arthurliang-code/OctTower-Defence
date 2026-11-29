@@ -71,6 +71,7 @@ export interface RelicDefinition {
   craftGold: number;
   craftEssence: number;
   pixelIcon: 'sword' | 'tome' | 'bow' | 'staff' | 'dagger' | 'crystal' | 'feather' | 'crest' | 'amulet' | 'lantern';
+  imageUrl?: string;
 }
 
 export interface ComputedHeroStats {

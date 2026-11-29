@@ -24,7 +24,7 @@ import {
 } from '../data/gameData';
 import { CampTab, PlayerSaveData, StageDefinition } from '../types/game';
 import { sound } from '../utils/sound';
-import { HeroPortrait, PixelSpritePreview } from './HeroCardVisual';
+import { HeroPortrait, PixelSpritePreview, RelicCardVisual } from './HeroCardVisual';
 
 interface CampHubProps {
   saveData: PlayerSaveData;
@@ -53,6 +53,7 @@ export const CampHub: React.FC<CampHubProps> = ({
     saveData.deck[0] || 'warrior'
   );
   const [equipSlotPicker, setEquipSlotPicker] = useState<'weapon' | 'charm' | null>(null);
+  const [forgeFilter, setForgeFilter] = useState<'all' | 'weapon' | 'charm'>('all');
   const [summonResults, setSummonResults] = useState<SummonPullResult[] | null>(null);
   const [feedbackToast, setFeedbackToast] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -913,25 +914,37 @@ export const CampHub: React.FC<CampHubProps> = ({
                               onClick={() =>
                                 setEquipSlotPicker(isOpen ? null : slot)
                               }
-                              className={`p-3 text-left border transition-colors cursor-pointer ${
+                              className={`p-2.5 text-left border transition-colors cursor-pointer flex items-center gap-2.5 ${
                                 isOpen
                                   ? 'border-[#f5d27a] bg-[#212636]'
                                   : 'border-[#c8a45d]/30 bg-[#151924] hover:border-[#c8a45d]/65'
                               }`}
                             >
-                              <p className="text-[11px] text-[#94a3b8]">
-                                {slot === 'weapon' ? '武器槽' : '饰品槽'}
-                              </p>
-                              <p
-                                className="text-xs font-semibold mt-1 truncate"
-                                style={{
-                                  color: relic
-                                    ? RARITY_META[relic.rarity].text
-                                    : '#64748b',
-                                }}
-                              >
-                                {relic ? relic.name : '未镶嵌 · 点击装备'}
-                              </p>
+                              {relic ? (
+                                <RelicCardVisual
+                                  relicId={relic.id}
+                                  className="w-11 h-11 shrink-0"
+                                />
+                              ) : (
+                                <div className="w-11 h-11 shrink-0 border border-dashed border-[#c8a45d]/30 bg-[#10131c] flex items-center justify-center text-xs text-[#64748b]">
+                                  +
+                                </div>
+                              )}
+                              <div className="min-w-0">
+                                <p className="text-[11px] text-[#94a3b8]">
+                                  {slot === 'weapon' ? '武器槽' : '饰品槽'}
+                                </p>
+                                <p
+                                  className="text-xs font-semibold mt-0.5 truncate"
+                                  style={{
+                                    color: relic
+                                      ? RARITY_META[relic.rarity].text
+                                      : '#64748b',
+                                  }}
+                                >
+                                  {relic ? relic.name : '点击装备'}
+                                </p>
+                              </div>
                             </button>
                           );
                         })}
@@ -939,7 +952,7 @@ export const CampHub: React.FC<CampHubProps> = ({
 
                       {/* Inline Relic Picker */}
                       {equipSlotPicker && (
-                        <div className="border border-[#c8a45d]/35 bg-[#10131c] p-3 space-y-2 max-h-52 overflow-y-auto">
+                        <div className="border border-[#c8a45d]/35 bg-[#10131c] p-3 space-y-2 max-h-60 overflow-y-auto">
                           <div className="flex items-center justify-between text-xs">
                             <span className="text-[#e5b95c] font-semibold">
                               选择{equipSlotPicker === 'weapon' ? '武器' : '饰品'}
@@ -979,18 +992,24 @@ export const CampHub: React.FC<CampHubProps> = ({
                                   onClick={() =>
                                     handleEquipRelic(selectedDef.id, equipSlotPicker, r.id)
                                   }
-                                  className="w-full p-2 text-left border border-[#c8a45d]/20 hover:border-[#e5b95c] bg-[#161a26] flex items-center justify-between gap-2 cursor-pointer"
+                                  className="w-full p-2 text-left border border-[#c8a45d]/20 hover:border-[#e5b95c] bg-[#161a26] flex items-center justify-between gap-2.5 cursor-pointer"
                                 >
-                                  <div className="min-w-0">
-                                    <p
-                                      className="text-xs font-semibold truncate"
-                                      style={{ color: RARITY_META[r.rarity].text }}
-                                    >
-                                      {r.name} (持有 {saveData.relicCounts[r.id]})
-                                    </p>
-                                    <p className="text-[11px] text-[#a8a090] truncate">
-                                      {r.description}
-                                    </p>
+                                  <div className="flex items-center gap-2.5 min-w-0">
+                                    <RelicCardVisual
+                                      relicId={r.id}
+                                      className="w-10 h-10 shrink-0"
+                                    />
+                                    <div className="min-w-0">
+                                      <p
+                                        className="text-xs font-semibold truncate"
+                                        style={{ color: RARITY_META[r.rarity].text }}
+                                      >
+                                        {r.name} (持有 {saveData.relicCounts[r.id]})
+                                      </p>
+                                      <p className="text-[11px] text-[#a8a090] truncate">
+                                        {r.description}
+                                      </p>
+                                    </div>
                                   </div>
                                   <span className="text-[11px] text-[#e5b95c] shrink-0">
                                     {isHere
@@ -1058,18 +1077,48 @@ export const CampHub: React.FC<CampHubProps> = ({
         {/* ================= TAB 3: RELIC FORGE ================= */}
         {activeTab === 'FORGE' && (
           <div className="space-y-6">
-            <div>
-              <p className="font-cinzel text-xs tracking-[0.22em] text-[#c8a45d]">
-                ANCIENT ARTIFACT SMITHY
-              </p>
-              <h1 className="text-3xl font-bold text-[#f5e6c4] mt-1">圣物工坊</h1>
-              <p className="text-sm text-[#b8b0a0] mt-1">
-                消耗旅团金币与星辉精华锻造武器与饰品，赋予旅人额外破盾、冰霜减速、暴击掠夺与击杀回 BP 能力。
-              </p>
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div>
+                <p className="font-cinzel text-xs tracking-[0.22em] text-[#c8a45d]">
+                  ANCIENT ARTIFACT SMITHY
+                </p>
+                <h1 className="text-3xl font-bold text-[#f5e6c4] mt-1">圣物工坊</h1>
+                <p className="text-sm text-[#b8b0a0] mt-1">
+                  消耗旅团金币与星辉精华锻造武器与饰品卡牌，赋予旅人额外破盾、冰霜减速、暴击掠夺与击杀回 BP 能力。
+                </p>
+              </div>
+
+              {/* Clean Segmented Filter */}
+              <div className="flex items-center gap-1 p-1 bg-[#141824] border border-[#c8a45d]/25 shrink-0 self-start md:self-auto">
+                {(
+                  [
+                    { id: 'all', label: '全部圣物' },
+                    { id: 'weapon', label: '武器卡牌' },
+                    { id: 'charm', label: '饰品卡牌' },
+                  ] as const
+                ).map((f) => (
+                  <button
+                    key={f.id}
+                    onClick={() => {
+                      sound.playClick();
+                      setForgeFilter(f.id);
+                    }}
+                    className={`px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                      forgeFilter === f.id
+                        ? 'bg-[#c8a45d] text-[#11131a]'
+                        : 'text-[#b8b0a0] hover:text-[#f5e6c4]'
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {RELICS.map((relic) => {
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {RELICS.filter(
+                (r) => forgeFilter === 'all' || r.slot === forgeFilter
+              ).map((relic) => {
                 const count = saveData.relicCounts[relic.id] || 0;
                 const canCraft =
                   saveData.gold >= relic.craftGold &&
@@ -1082,51 +1131,67 @@ export const CampHub: React.FC<CampHubProps> = ({
                     key={relic.id}
                     className="octo-panel p-5 flex flex-col justify-between gap-4"
                   >
-                    <div className="space-y-2">
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <p className="text-xs text-[#a8a090]">
-                            <span style={{ color: rar.text }} className="font-semibold">
-                              {rar.label}
-                            </span>
-                            <span className="mx-1.5" aria-hidden="true">·</span>
-                            <span>{relic.slot === 'weapon' ? '武器圣物' : '饰品圣物'}</span>
-                            <span className="mx-1.5" aria-hidden="true">·</span>
-                            <span className="font-num">已持有 {count}</span>
-                          </p>
-                          <h3 className="text-lg font-bold text-[#f5e6c4] mt-0.5">
-                            {relic.name}
-                          </h3>
-                        </div>
-                        <Hammer className="w-4 h-4 text-[#c8a45d] shrink-0 mt-1" />
+                    <div className="flex items-start gap-4">
+                      {/* HD-2D Pixel Equipment Card Thumbnail */}
+                      <div className="relative w-24 h-24 sm:w-28 sm:h-28 shrink-0">
+                        <RelicCardVisual
+                          relicId={relic.id}
+                          className="w-full h-full shadow-[0_6px_18px_rgba(0,0,0,0.6)]"
+                        />
+                        <span
+                          className="absolute top-1.5 left-1.5 text-[10px] font-num font-bold px-1.5 py-0.5 bg-[#0b0d13]/85"
+                          style={{ color: rar.text }}
+                        >
+                          {relic.rarity}
+                        </span>
                       </div>
 
-                      <p className="text-xs text-[#c6bfb0] leading-relaxed">
-                        {relic.description}
-                      </p>
+                      <div className="flex-1 min-w-0 space-y-2">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="text-xs text-[#a8a090]">
+                              <span style={{ color: rar.text }} className="font-semibold">
+                                {rar.label}
+                              </span>
+                              <span className="mx-1.5" aria-hidden="true">·</span>
+                              <span>{relic.slot === 'weapon' ? '武器圣物' : '饰品圣物'}</span>
+                              <span className="mx-1.5" aria-hidden="true">·</span>
+                              <span className="font-num">持有 {count}</span>
+                            </p>
+                            <h3 className="text-lg font-bold text-[#f5e6c4] mt-0.5 truncate">
+                              {relic.name}
+                            </h3>
+                          </div>
+                          <Hammer className="w-4 h-4 text-[#c8a45d] shrink-0 mt-1" />
+                        </div>
 
-                      {/* Stat Bonus Line */}
-                      <div className="flex flex-wrap items-center gap-3 text-xs font-num text-[#f5d27a] pt-1">
-                        {relic.atkPct > 0 && (
-                          <span>攻击 +{Math.round(relic.atkPct * 100)}%</span>
-                        )}
-                        {relic.spdPct > 0 && (
-                          <span>攻速 +{Math.round(relic.spdPct * 100)}%</span>
-                        )}
-                        {relic.rangeBonus > 0 && <span>射程 +{relic.rangeBonus}</span>}
-                        {relic.breakBonus > 0 && (
-                          <span className="text-[#7dd3fc]">
-                            弱点破盾 +{relic.breakBonus}
-                          </span>
-                        )}
-                        {relic.critBonus > 0 && (
-                          <span>暴击 +{Math.round(relic.critBonus * 100)}%</span>
-                        )}
+                        <p className="text-xs text-[#c6bfb0] leading-relaxed">
+                          {relic.description}
+                        </p>
+
+                        {/* Stat Bonus Line */}
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-num text-[#f5d27a] pt-0.5">
+                          {relic.atkPct > 0 && (
+                            <span>攻击 +{Math.round(relic.atkPct * 100)}%</span>
+                          )}
+                          {relic.spdPct > 0 && (
+                            <span>攻速 +{Math.round(relic.spdPct * 100)}%</span>
+                          )}
+                          {relic.rangeBonus > 0 && <span>射程 +{relic.rangeBonus}</span>}
+                          {relic.breakBonus > 0 && (
+                            <span className="text-[#7dd3fc]">
+                              弱点破盾 +{relic.breakBonus}
+                            </span>
+                          )}
+                          {relic.critBonus > 0 && (
+                            <span>暴击 +{Math.round(relic.critBonus * 100)}%</span>
+                          )}
+                        </div>
                       </div>
                     </div>
 
                     <div className="pt-3 border-t border-[#c8a45d]/20 flex items-center justify-between gap-4">
-                      <div className="text-xs font-num text-[#b8b0a0]">
+                      <div className="text-xs font-num text-[#b8b0a0] truncate">
                         {holders.length > 0 ? (
                           <span>
                             装备者：
@@ -1142,7 +1207,7 @@ export const CampHub: React.FC<CampHubProps> = ({
                       <button
                         onClick={() => handleCraftRelic(relic.id)}
                         disabled={!canCraft}
-                        className="px-4 py-1.5 text-xs font-bold bg-[#c8a45d] text-[#11131a] hover:bg-[#e1bc70] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap"
+                        className="px-4 py-1.5 text-xs font-bold bg-[#c8a45d] text-[#11131a] hover:bg-[#e1bc70] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap shrink-0"
                       >
                         锻造 ({relic.craftGold}G / {relic.craftEssence}精)
                       </button>

@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { HERO_MAP } from '../data/gameData';
-import { getHeroSpriteDataUrl } from '../utils/pixelSprites';
+import { HERO_MAP, RARITY_META, RELIC_MAP } from '../data/gameData';
+import { getHeroSpriteDataUrl, getRelicSpriteDataUrl } from '../utils/pixelSprites';
 
 interface HeroPortraitProps {
   heroId: string;
@@ -112,5 +112,80 @@ export const PixelSpritePreview: React.FC<{ heroId: string; size?: number }> = (
       style={{ width: size, height: size }}
       className="pixelated object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.8)]"
     />
+  );
+};
+
+interface RelicCardVisualProps {
+  relicId: string;
+  className?: string;
+}
+
+const CHARM_TONES: Record<string, [string, string, string]> = {
+  lantern: ['#3b2a12', '#121118', '#f5d27a'],
+  feather: ['#123034', '#0e131b', '#67e8f9'],
+  amulet: ['#142842', '#0d111b', '#38bdf8'],
+  crest: ['#2d1b42', '#0f101a', '#e5b95c'],
+};
+
+/**
+ * Renders HD-2D pixel-art card visual for weapons (generated illustrations)
+ * and charms (crisp 16-bit pixel icon in candlelit diorama frame).
+ */
+export const RelicCardVisual: React.FC<RelicCardVisualProps> = ({
+  relicId,
+  className = '',
+}) => {
+  const relic = RELIC_MAP[relicId];
+  const [imgFailed, setImgFailed] = useState(false);
+
+  const spriteDataUrl = useMemo(() => {
+    if (typeof document === 'undefined' || !relic) return '';
+    return getRelicSpriteDataUrl(relic.pixelIcon, 7);
+  }, [relic]);
+
+  if (!relic) return null;
+
+  const hasPhoto = Boolean(relic.imageUrl) && !imgFailed;
+  const rar = RARITY_META[relic.rarity];
+  const tone = CHARM_TONES[relic.pixelIcon] || ['#24201c', '#101219', '#e5b95c'];
+
+  return (
+    <div
+      className={`relative overflow-hidden select-none border ${className}`}
+      style={{
+        borderColor: rar.border,
+        background: `radial-gradient(circle at 50% 40%, ${tone[0]} 0%, ${tone[1]} 85%)`,
+      }}
+    >
+      {hasPhoto ? (
+        <img
+          src={relic.imageUrl}
+          alt={relic.name}
+          referrerPolicy="no-referrer"
+          onError={() => setImgFailed(true)}
+          className="w-full h-full object-cover scale-[1.08]"
+        />
+      ) : (
+        <div className="relative w-full h-full flex items-center justify-center">
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background: `radial-gradient(circle at 50% 45%, ${tone[2]}35 0%, transparent 65%)`,
+            }}
+          />
+          {spriteDataUrl && (
+            <img
+              src={spriteDataUrl}
+              alt={relic.name}
+              className="pixelated relative z-10 w-[62%] h-[62%] object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,0.85)]"
+            />
+          )}
+          <span
+            className="absolute top-[18%] right-[18%] w-1 h-1 animate-firefly"
+            style={{ backgroundColor: tone[2] }}
+          />
+        </div>
+      )}
+    </div>
   );
 };

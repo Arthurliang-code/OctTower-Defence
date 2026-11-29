@@ -547,3 +547,141 @@ export function getHeroSpriteDataUrl(heroId: string, scale = 6): string {
   const canvas = getHeroSpriteCanvas(heroId, scale, false);
   return canvas.toDataURL();
 }
+
+const RELIC_BLUEPRINTS: Record<string, SpriteBlueprint> = {
+  lantern: {
+    palette: {
+      '.': '',
+      K: '#12100d',
+      G: '#d99f42',
+      g: '#8f6020',
+      L: '#fef08a',
+      W: '#fffbeb',
+      F: '#f59e0b',
+    },
+    grid: [
+      '....KKKK....',
+      '...KGGGGK...',
+      '....KggK....',
+      '..KKGGGGKK..',
+      '.KGKLLLLKGK.',
+      '.KGKLWWLKGK.',
+      '.KGKLFFLKGK.',
+      '.KGKLLLLKGK.',
+      '.KGGGGGGGGK.',
+      '..KggggggK..',
+      '...KGGGGK...',
+      '....KKKK....',
+    ],
+  },
+  feather: {
+    palette: {
+      '.': '',
+      K: '#0e1718',
+      W: '#ecfeff',
+      C: '#67e8f9',
+      E: '#34d399',
+      e: '#059669',
+      G: '#f5d27a',
+    },
+    grid: [
+      '.......KKK..',
+      '.....KKWWWK.',
+      '....KWWCCWK.',
+      '...KWCCCEWK.',
+      '..KWCCEEeK..',
+      '..KCCEEeK...',
+      '.KCEEEeK....',
+      '.KEEEeK.....',
+      '.KGeeK......',
+      '..KGK.......',
+      '.KGK........',
+      '.KK.........',
+    ],
+  },
+  amulet: {
+    palette: {
+      '.': '',
+      K: '#12101a',
+      G: '#e5b95c',
+      g: '#9a7128',
+      B: '#38bdf8',
+      b: '#0369a1',
+      W: '#e0f2fe',
+    },
+    grid: [
+      '...KKKKKK...',
+      '..KGGKKGGK..',
+      '..KGK..KGK..',
+      '...KKGGKK...',
+      '..KGGGGGGK..',
+      '.KGKBBBBKGK.',
+      '.KGKBWWBKGK.',
+      '.KGKBbbBKGK.',
+      '..KGGbbGGK..',
+      '...KGGGGK...',
+      '....KggK....',
+      '.....KK.....',
+    ],
+  },
+  crest: {
+    palette: {
+      '.': '',
+      K: '#110f1b',
+      G: '#f5d27a',
+      g: '#b47f28',
+      P: '#c084fc',
+      B: '#7dd3fc',
+      W: '#fffbeb',
+    },
+    grid: [
+      '.....KK.....',
+      '....KGGK....',
+      '..KKGWWGKK..',
+      '.KGGPWWPGGK.',
+      '.KGPBWWBPGK.',
+      'KGGWWWWWGGGK',
+      '.KGPBWWBPGK.',
+      '.KGGPWWPGGK.',
+      '..KKGggGKK..',
+      '....KggK....',
+      '....KGGK....',
+      '.....KK.....',
+    ],
+  },
+  sword: {
+    palette: {
+      '.': '',
+      K: '#12131a',
+      B: '#e2e8f0',
+      b: '#94a3b8',
+      G: '#e5b95c',
+      H: '#78350f',
+    },
+    grid: [
+      '.........KK.',
+      '........KBK.',
+      '.......KBBK.',
+      '......KBBbK.',
+      '.....KBBbK..',
+      '....KBBbK...',
+      '..KKBBbK....',
+      '..KGGGK.....',
+      '...KHGK.....',
+      '..KHK.K.....',
+      '.KGK........',
+      '.KK.........',
+    ],
+  },
+};
+
+export function getRelicSpriteDataUrl(iconKey: string, scale = 7): string {
+  const key = `relic_${iconKey}_${scale}`;
+  const cached = spriteCache.get(key);
+  if (cached) return cached.toDataURL();
+  const bp = RELIC_BLUEPRINTS[iconKey] || RELIC_BLUEPRINTS.sword;
+  const canvas = renderBlueprint(bp, scale, false);
+  spriteCache.set(key, canvas);
+  return canvas.toDataURL();
+}
+
