@@ -1,0 +1,6 @@
+{
+  "name": "八方守望：星辉编年史",
+  "description": "一款融合复古HD-2D像素画风、弱点破防与BP增幅机制以及深度卡牌养成系统的八方风格浏览器塔防游戏。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
